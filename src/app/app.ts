@@ -1,5 +1,6 @@
 import { Component, computed, HostListener, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { gerarCsvExtrato } from './extrato-csv';
 
 /** Contratos JSON do backend Java Quarkus. Nunca guardar JWT no JavaScript. */
 export interface Conta { id:number;name:string;code:string;balanceCents:number;entriesCount:number }
@@ -47,9 +48,12 @@ export class App implements OnInit {
   readonly contas=signal<Conta[]>([]);
   readonly categorias=signal<Categoria[]>([]);
   readonly movimentos=signal<Movimento[]>([]);
+  readonly movimentosPainel=signal<Movimento[]>([]);
   readonly resumo=signal<Resumo|null>(null);
   readonly contaSelecionada=signal<number>(0);
   readonly saldoOculto=signal(false);
+  readonly senhaVisivel=signal(false);
+  readonly atualizadoEm=signal<Date|null>(null);
   readonly revisao=signal<Revisao|null>(null);
   readonly comprovante=signal<string|null>(null);
   private csrfToken='';
@@ -71,7 +75,7 @@ export class App implements OnInit {
   readonly saidasPeriodo=computed(()=>this.movimentos().filter(m=>m.type==='SAIDA').reduce((a,m)=>a+m.amountCents,0));
   readonly chart=computed(()=>{
     const category=new Map<string,number>();
-    for(const mov of this.movimentos()){
+    for(const mov of this.movimentosPainel()){
       if(mov.type!=='SAIDA')continue;
       const name=mov.categoryName??'Outros';
       category.set(name,(category.get(name)??0)+mov.amountCents);
@@ -114,8 +118,9 @@ export class App implements OnInit {
   }
   async sair():Promise<void>{
     try{await this.api('/api/auth/logout',{method:'POST'});}catch{}
-    this.csrfToken='';this.autenticado.set(false);this.contas.set([]);
-    this.categorias.set([]);this.movimentos.set([]);this.resumo.set(null);
+    this.csrfToken='';this.autenticado.set(false);this.senha.set('');this.contas.set([]);
+    this.categorias.set([]);this.movimentos.set([]);this.movimentosPainel.set([]);this.resumo.set(null);
+    this.atualizadoEm.set(null);this.senhaVisivel.set(false);
     this.mensagem.set('');this.erro.set('');this.revisao.set(null);
   }
   private async api<T=unknown>(url:string,options:RequestInit={}):Promise<T>{
@@ -139,10 +144,13 @@ export class App implements OnInit {
   async carregar():Promise<void>{
     this.carregando.set(true);this.erro.set('');
     try{
-      const [overview,categories]=await Promise.all([
-        this.api<Resumo>('/api/overview'),this.api<Categoria[]>('/api/categories')
+      const [overview,categories,dashboard]=await Promise.all([
+        this.api<Resumo>('/api/overview'),this.api<Categoria[]>('/api/categories'),
+        this.api<Movimento[]>('/api/transactions')
       ]);
-      this.resumo.set(overview);this.contas.set(overview.accounts);this.categorias.set(categories);
+      this.resumo.set(overview);this.contas.set(overview.accounts);
+      this.categorias.set(categories);this.movimentosPainel.set(dashboard);
+      this.atualizadoEm.set(new Date());
       if(!overview.accounts.some(c=>c.id===this.contaSelecionada())){
         this.contaSelecionada.set(overview.accounts[0]?.id??0);
       }
@@ -176,6 +184,33 @@ export class App implements OnInit {
     this.pagina.set(page);this.erro.set('');this.mensagem.set('');this.revisao.set(null);
   }
   selecionarConta(value:number|string):void{this.contaSelecionada.set(Number(value));}
+  extratoDaConta(id:number):void{
+    this.filtros.accountId=id;
+    this.ir('extrato');
+    void this.buscarTransacoes();
+  }
+  horarioAtualizacao():string{
+    const value=this.atualizadoEm();
+    return value?new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(value):'--:--';
+  }
+  exportarCsv():void{
+    if(!this.movimentos().length){
+      this.erro.set('Não há transações nos filtros selecionados para exportar.');
+      return;
+    }
+    const conteudo=gerarCsvExtrato(this.movimentos());
+    const blob=new Blob([conteudo],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='banco-escola-extrato-'+this.hoje+'.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),0);
+    this.erro.set('');
+    this.mensagem.set('Extrato exportado em CSV.');
+  }
   dinheiro(cents:number):string{
     return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
   }
@@ -262,7 +297,7 @@ export class App implements OnInit {
         body:JSON.stringify({fromAccountId:review.origem.id,toAccountId:review.destino.id,
           amountCents:review.valorCentavos,occurredOn:review.data,
           description:review.descricao,requestKey:chave})});
-      this.comprovante.set('BANCO ESCOLA — COMPROVANTE FICTÍCIO\n'+
+      this.comprovante.set('BANCO ESCOLA — COMPROVANTE DE SIMULAÇÃO\n'+
         'Operação: '+response.id+'\nData: '+this.dataBR(review.data)+
         '\nOrigem: '+review.origem.code+'\nDestino: '+review.destino.code+
         '\nValor: '+this.dinheiro(review.valorCentavos)+

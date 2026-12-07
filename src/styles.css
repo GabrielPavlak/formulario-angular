@@ -86,3 +86,43 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:790px){.topbar{padding:0 15px;height:66px}.brand-logo{height:37px;width:37px;font-size:23px}.brand strong{font-size:17px}.brand small{display:none}.demo-notice{display:none}.login-layout{grid-template-columns:1fr;gap:26px;padding:30px 18px}.login-intro h1{font-size:36px}.login-card{padding:24px}.content{padding:20px 14px 110px}.hero-grid,.home-grid,.two-column{grid-template-columns:1fr}.virtual-card{min-height:205px}.balance-hero{min-height:228px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.field.span-two{grid-column:auto}.form-footer{flex-direction:column;align-items:flex-start}.requirements{grid-template-columns:1fr}}
 @media(max-width:480px){.page-top{flex-direction:column;align-items:flex-start}.page-top .refresh-btn{align-self:flex-end}.balance-hero{padding:22px}.big-balance{font-size:32px}.hero-header{font-size:9px}.actions-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.actions-grid button{padding:12px 9px}.actions-grid strong{font-size:11px}.actions-grid small{font-size:9px}.account-cards{grid-template-columns:1fr}.panel{padding:18px 15px}.filters,.metrics{grid-template-columns:1fr}.search-box{gap:5px}.search-box .secondary-btn{padding:9px;font-size:10px}.dialog{padding:19px 15px}.dialog-actions{flex-direction:column-reverse}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Refinamento de interface: leitura, hierarquia e controles acessíveis */
+.login-intro{position:relative}
+.login-intro h1{max-width:680px}
+.login-intro>p{max-width:550px}
+.login-preview{display:flex;flex-direction:column;gap:16px;margin-top:34px}
+.login-preview span{display:flex;align-items:center;gap:12px;line-height:1.4}
+.login-card .password-field{position:relative;display:flex;align-items:center;margin-bottom:0}
+.login-card .password-field input{width:100%;border:1px solid #dce5ec;background:#fff;color:#244053;border-radius:10px;padding:11px 96px 11px 12px;min-height:44px;outline-offset:3px}
+.login-card .password-field input:focus-visible{border-color:#139780}
+.login-card .password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;border-radius:8px;background:#f1f8f5;color:#0a7c6c;padding:9px 12px;min-width:75px;min-height:35px;font-size:11px;font-weight:800}
+.login-card .password-toggle:hover{background:#def3e9}
+.page-controls{display:flex;align-items:center;gap:14px}
+.updated-time{color:#8b9dac;font-size:11px;white-space:nowrap}
+.export-btn{margin-left:auto;min-height:43px}
+.filter-actions{display:flex;align-items:center;flex-wrap:wrap}
+.nav-link[aria-current="page"]{box-shadow:inset 3px 0 0 #65e5c4}
+.mobile-nav button[aria-current="page"]{box-shadow:inset 0 -3px 0 #12a88e}
+.login-card,.account-card,.panel,.virtual-card{transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease}
+.account-card:hover{border-color:#c1e5db;box-shadow:0 10px 25px rgba(15,72,80,.06)}
+.panel{background-clip:padding-box}
+.text-link,.account-card-bottom button{min-height:32px;display:inline-flex;align-items:center;justify-content:center}
+table tbody tr:hover{background:#f8fbfc}
+table td{line-height:1.45}
+.hero-ring{pointer-events:none}
+@media(max-width:790px){
+  .page-controls{width:100%;justify-content:space-between}
+  .updated-time{font-size:10px}
+  .login-preview{gap:13px;margin-top:23px}
+  .filter-actions{gap:9px}
+  .export-btn{margin-left:0}
+}
+@media(max-width:480px){
+  .page-controls{width:100%}
+  .filter-actions .primary-btn,.filter-actions .secondary-btn{flex:1}
+  .export-btn{flex-basis:100%!important}
+  .login-card .password-toggle{padding:9px}
+  .login-preview span{font-size:12px}
+}

@@ -20,6 +20,12 @@ Prof. Tiago Seibel — Programação Orientada a Objeto. Entrega final: 07/12/20
 | JWT em cookie HttpOnly | SessionService.java e SessionFilter.java |
 | Compilação e execução | Instruções a seguir e GitHub Actions |
 
+## Experiência visual
+
+A interface concentra o saldo consolidado, os saldos individuais e as principais operações em um painel responsivo. O extrato permite **pesquisa, filtros por conta/categoria/tipo/período e exportação CSV dos resultados exibidos**. O painel de gastos consulta seus próprios dados, sem ser alterado pelos filtros do extrato. Para acessibilidade, foram aprimorados os controles de senha, a navegação por teclado, o indicador de página ativa e os alvos de toque.
+
+O aplicativo mantém uma indicação discreta de **simulação** nas telas e nos comprovantes. Informações de arquitetura e funcionamento técnico ficam concentradas na documentação, em vez de ocupar o espaço dos controles bancários.
+
 ## Como instalar no Windows
 
 Pré-requisitos: **JDK 21**, **Apache Maven 3.9+**, Node.js 22+, npm e Git. A primeira compilação precisa de internet.
