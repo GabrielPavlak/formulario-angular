@@ -1,10 +1,10 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-logo">B<span>.</span></span>
-    <div><strong>Banco Escola</strong><small>Gestão financeira acadêmica</small></div>
+    <div><strong>Banco Escola</strong><small>Conta digital</small></div>
   </div>
   <div class="topbar-right">
-    <span class="demo-notice"><span class="dot"></span> SIMULAÇÃO — SEM DINHEIRO REAL</span>
+    <span class="demo-notice"><span class="dot"></span> SIMULAÇÃO · SEM DINHEIRO REAL</span>
     @if(autenticado()){
       <button type="button" class="top-icon" (click)="saldoOculto.set(!saldoOculto())"
         [attr.aria-label]="saldoOculto()?'Mostrar saldos':'Ocultar saldos'">
@@ -19,60 +19,67 @@
 @if(!autenticado()){
   <main class="login-layout">
     <section class="login-intro">
-      <span class="section-eyebrow">PROJETO SEMESTRAL · SETREM</span>
-      <h1>Seu laboratório de <em>gestão financeira.</em></h1>
-      <p>Contas, categorias, entradas, saídas e transferências em uma experiência de banco digital — desenvolvida com Angular e Quarkus.</p>
-      <div class="tech-pills"><span>Angular</span><span>Quarkus / Java</span><span>H2 SQL</span><span>JWT HttpOnly</span></div>
+      <span class="section-eyebrow">SEU ESPAÇO FINANCEIRO</span>
+      <h1>Suas contas, <em>tudo em ordem.</em></h1>
+      <p>Acompanhe saldos, organize movimentações e mantenha o controle das suas contas.</p>
       <div class="login-preview">
-        <span>◈ Controle financeiro completo</span>
-        <span>⇄ Transferências entre contas fictícias</span>
-        <span>▥ Extrato com filtros por categoria e conta</span>
+        <span>◈ Todos os saldos em um só lugar</span>
+        <span>⇄ Transferências entre contas</span>
+        <span>▥ Extrato detalhado e organizado</span>
       </div>
     </section>
     <form class="login-card" (ngSubmit)="entrar()">
       <div class="login-icon">🔐</div>
-      <h2>Acessar ambiente</h2>
-      <p>Entre na conta demonstrativa para consultar saldos e movimentações fictícias.</p>
+      <h2>Entrar na sua conta</h2>
+      <p>Informe sua senha para acessar o Banco Escola.</p>
       <label for="demo-user">Usuário</label>
       <input id="demo-user" value="demo" readonly autocomplete="username"/>
-      <label for="demo-password">Senha de demonstração</label>
-      <input id="demo-password" type="password" name="senha" autocomplete="current-password"
-        placeholder="Digite a senha de demonstração" [ngModel]="senha()" (ngModelChange)="senha.set($event)" required/>
+      <label for="demo-password">Senha</label>
+      <div class="password-field">
+        <input id="demo-password" [type]="senhaVisivel()?'text':'password'" name="senha" autocomplete="current-password"
+          placeholder="Digite sua senha" [ngModel]="senha()" (ngModelChange)="senha.set($event)" required/>
+        <button type="button" class="password-toggle" (click)="senhaVisivel.set(!senhaVisivel())"
+          [attr.aria-label]="senhaVisivel()?'Ocultar senha':'Mostrar senha'"
+          [attr.aria-pressed]="senhaVisivel()">{{senhaVisivel()?'Ocultar':'Mostrar'}}</button>
+      </div>
       @if(erro()){<div class="message error" role="alert">{{erro()}}</div>}
-      <button class="primary-btn full" type="submit" [disabled]="salvando()">{{salvando()?'Validando...':'Entrar no sistema'}}</button>
-      <div class="login-security">JWT em cookie HttpOnly · CSRF protegido · Sem conexão bancária real</div>
-      <small>Uso exclusivamente acadêmico. Não utilize dados ou senhas reais.</small>
+      <button class="primary-btn full" type="submit" [disabled]="salvando()">{{salvando()?'Validando...':'Entrar'}}</button>
+      <div class="login-security">Acesso protegido</div>
+      <small>Ambiente de demonstração. Não utilize senhas pessoais.</small>
     </form>
   </main>
 } @else {
   <div class="app-shell">
     <aside class="sidebar">
       <div class="profile-card">
-        <span class="profile-avatar">D</span><div><strong>Operador demo</strong><small>Ambiente de laboratório</small></div>
+        <span class="profile-avatar">D</span><div><strong>Minha conta</strong><small>Perfil demonstração</small></div>
       </div>
       <div class="nav-caption">PAINEL PRINCIPAL</div>
       <nav aria-label="Menu principal">
         @for(item of secoes;track item.id){
-          <button type="button" class="nav-link" [class.active]="pagina()===item.id" (click)="ir(item.id)">
+          <button type="button" class="nav-link" [class.active]="pagina()===item.id" [attr.aria-current]="pagina()===item.id?'page':null" (click)="ir(item.id)">
             <span class="nav-icon">{{item.icone}}</span>{{item.nome}}
           </button>
         }
       </nav>
       <div class="sidebar-bottom">
-        <strong><span class="dot"></span> Quarkus conectado</strong>
-        <p>Banco de dados H2, autenticação JWT e operações de demonstração.</p>
-        <span class="sidebar-foot">POO · SETREM · Projeto semestral</span>
+        <strong><span class="dot"></span> Sessão ativa</strong>
+        <p>Seus registros estão disponíveis para consulta.</p>
       </div>
     </aside>
 
     <main class="content">
       <div class="page-top">
-        <div><div class="section-eyebrow">SISTEMA BANCÁRIO FICTÍCIO · QUARKUS + ANGULAR</div>
+        <div><div class="section-eyebrow">BANCO ESCOLA · ÁREA FINANCEIRA</div>
           <h1>@if(pagina()==='inicio'){Olá, bem-vindo! 👋}@else { {{nomePagina()}} }</h1>
-          <p>@if(pagina()==='inicio'){Gerencie suas contas e acompanhe seus saldos em tempo real.}
-            @else{Todas as informações pertencem ao ambiente fictício de demonstração.}</p>
+          <p>@if(pagina()==='inicio'){Uma visão completa das suas contas e movimentações.}
+            @else{Consulte e organize suas informações.}</p>
         </div>
-        <button class="secondary-btn refresh-btn" type="button" (click)="carregar()" [disabled]="carregando()">↻ Atualizar dados</button>
+        <div class="page-controls">
+          @if(atualizadoEm()){<span class="updated-time">Atualizado às {{horarioAtualizacao()}}</span>}
+          <button class="secondary-btn refresh-btn" type="button" (click)="carregar()" [disabled]="carregando()"
+            [attr.aria-busy]="carregando()">{{carregando()?'Atualizando...':'↻ Atualizar'}}</button>
+        </div>
       </div>
       @if(erro()){<div class="message error" role="alert">{{erro()}}</div>}
       @if(mensagem()){<div class="message success" role="status">{{mensagem()}}</div>}
@@ -87,18 +94,18 @@
               </button>
             </div>
             <div class="big-balance">{{saldoVisual(resumo()?.totalBalanceCents??0)}}</div>
-            <p>Somatório de todas as contas de demonstração</p>
+            <p>Saldo consolidado das contas</p>
             <div class="hero-bottom">
-              <span>◉ Sistema local</span><span>{{contas().length}} conta(s) cadastrada(s)</span>
+              <span>◉ Gestão de contas</span><span>{{contas().length}} conta(s)</span>
             </div>
             <span class="hero-ring one"></span><span class="hero-ring two"></span>
           </article>
           <article class="virtual-card">
-            <div class="card-top"><strong>B.</strong><span>CARTÃO DEMONSTRATIVO</span></div>
+            <div class="card-top"><strong>B.</strong><span>CARTÃO VIRTUAL · DEMO</span></div>
             <div class="card-chip">▦</div>
             <div class="card-number">DEMO •••• 0001</div>
             <div class="card-bottom"><span>BANCO ESCOLA</span><span>FICTÍCIO</span></div>
-            <p>Ilustração visual, sem cartão bancário real.</p>
+            
           </article>
         </section>
 
@@ -119,14 +126,14 @@
               <div class="account-card-top"><span class="account-mark">▣</span><span class="status-chip">Ativa · DEMO</span></div>
               <strong>{{c.name}}</strong><small>Agência DEMO · {{c.code}}</small>
               <div class="account-balance">{{saldoVisual(c.balanceCents)}}</div>
-              <div class="account-card-bottom"><span>{{c.entriesCount}} lançamento(s)</span><button type="button" (click)="filtros.accountId=c.id;ir('extrato');buscarTransacoes()">Ver extrato →</button></div>
+              <div class="account-card-bottom"><span>{{c.entriesCount}} lançamento(s)</span><button type="button" (click)="extratoDaConta(c.id)">Ver extrato →</button></div>
             </article>
           }
         </div>
 
         <section class="home-grid">
           <article class="panel">
-            <div class="panel-head"><div><h2>Últimas movimentações</h2><p>Dados reais da base de demonstração.</p></div>
+            <div class="panel-head"><div><h2>Últimas movimentações</h2><p>Acompanhe as operações recentes.</p></div>
               <button type="button" class="text-link" (click)="ir('extrato')">Ver extrato →</button>
             </div>
             <div class="movement-list">
@@ -141,7 +148,7 @@
             </div>
           </article>
           <article class="panel">
-            <div class="panel-head"><div><h2>Saídas por categoria</h2><p>Com base nos lançamentos cadastrados.</p></div>
+            <div class="panel-head"><div><h2>Gastos por categoria</h2><p>Visão dos lançamentos recentes.</p></div>
               <button type="button" class="text-link" (click)="ir('extrato')">Filtrar →</button></div>
             @for(item of chart();track item.name){
               <div class="chart-row"><div><strong>{{item.name}}</strong><span>{{saldoVisual(item.value)}}</span></div>
@@ -155,7 +162,7 @@
 
       @if(pagina()==='contas'){
         <div class="two-column">
-          <section class="panel"><div class="panel-head"><div><h2>Contas cadastradas</h2><p>Saldo individual calculado no Quarkus.</p></div></div>
+          <section class="panel"><div class="panel-head"><div><h2>Minhas contas</h2><p>Todos os seus saldos em um só lugar.</p></div></div>
             @for(c of contas();track c.id){
               <div class="account-list-item"><span class="account-mark">▣</span>
                 <div><strong>{{c.name}}</strong><small>{{c.code}} · {{c.entriesCount}} transação(ões)</small></div>
@@ -164,7 +171,7 @@
             }
             <div class="account-total"><span>Saldo geral</span><strong>{{saldoVisual(resumo()?.totalBalanceCents??0)}}</strong></div>
           </section>
-          <section class="panel"><div class="panel-head"><div><h2>Nova conta fictícia</h2><p>Cadastre uma conta para testar transferências.</p></div></div>
+          <section class="panel"><div class="panel-head"><div><h2>Nova conta</h2><p>Organize seus registros por conta.</p></div></div>
             <form (ngSubmit)="criarConta()" class="form-stack">
               <label for="new-account">Nome da conta</label>
               <input id="new-account" name="contaNome" [(ngModel)]="contaNome" maxlength="100" placeholder="Ex.: Conta Laboratório D" required>
@@ -177,7 +184,7 @@
 
       @if(pagina()==='categorias'){
         <div class="two-column">
-          <section class="panel"><div class="panel-head"><div><h2>Categorias financeiras</h2><p>Classificam entradas e saídas no extrato.</p></div></div>
+          <section class="panel"><div class="panel-head"><div><h2>Categorias</h2><p>Organize suas entradas e despesas.</p></div></div>
             <div class="category-list">
               @for(c of categorias();track c.id){
                 <div><span class="category-bullet" [class.expense]="c.type==='SAIDA'"></span>
@@ -203,7 +210,7 @@
 
       @if(pagina()==='lancamentos'){
         <section class="panel form-panel">
-          <div class="panel-head"><div><h2>Registrar movimentação</h2><p>Entrada ou saída com conta, categoria, valor e data.</p></div><span class="status-chip">Banco H2</span></div>
+          <div class="panel-head"><div><h2>Nova movimentação</h2><p>Registre uma entrada ou saída.</p></div><span class="status-chip">Banco H2</span></div>
           <form (ngSubmit)="criarLancamento()" class="form-stack">
             <div class="segment-radio" role="group" aria-label="Tipo de lançamento">
               <label [class.selected]="lancamento.type==='ENTRADA'"><input type="radio" name="kind" [(ngModel)]="lancamento.type" value="ENTRADA" (ngModelChange)="alternarTipo()"> ↓ Entrada</label>
@@ -234,7 +241,7 @@
       @if(pagina()==='transferir'){
         <div class="two-column transfer-layout">
           <section class="panel">
-            <div class="panel-head"><div><h2>Transferir entre contas</h2><p>Débito e crédito em uma única transação de banco de dados.</p></div><span class="status-chip">⇄ Simulado</span></div>
+            <div class="panel-head"><div><h2>Transferir entre contas</h2><p>Movimente valores entre suas contas.</p></div><span class="status-chip">⇄ Simulado</span></div>
             <form (ngSubmit)="revisarTransferencia()" class="form-stack">
               <label for="transfer-from">Conta de origem *</label>
               <select id="transfer-from" name="from" [(ngModel)]="transferencia.fromAccountId">
@@ -257,21 +264,20 @@
             </form>
           </section>
           <aside class="panel">
-            <div class="panel-head"><div><h2>Saldo antes da operação</h2><p>Conferência automática.</p></div></div>
+            <div class="panel-head"><div><h2>Resumo da conta</h2><p>Saldo disponível para transferir.</p></div></div>
             @for(c of contas();track c.id){
               @if(c.id===transferencia.fromAccountId){
                 <div class="selected-balance"><span>Saldo da conta de origem</span><strong>{{saldoVisual(c.balanceCents)}}</strong><small>{{c.name}} · {{c.code}}</small></div>
               }
             }
-            <div class="security-line"><strong>✓ Transação atômica</strong><p>Ou o débito e o crédito são realizados juntos, ou nenhum é salvo.</p></div>
-            <div class="security-line"><strong>✓ Repetição protegida</strong><p>O identificador único evita transferir duas vezes em um reenvio.</p></div>
+            <div class="security-line"><strong>✓ Operação segura</strong><p>O saldo será atualizado nas duas contas após a confirmação.</p></div>
           </aside>
         </div>
       }
 
       @if(pagina()==='extrato'){
         <section class="panel">
-          <div class="panel-head"><div><h2>Extrato e consulta de transações</h2><p>Filtre por conta, categoria, tipo e período — conforme solicitado na avaliação.</p></div>
+          <div class="panel-head"><div><h2>Extrato</h2><p>Consulte suas movimentações por conta, período e categoria.</p></div>
             <span class="status-chip">{{movimentos().length}} registro(s)</span></div>
           <div class="search-box"><span>⌕</span><input [(ngModel)]="filtros.q" placeholder="Buscar por descrição ou conta" aria-label="Buscar transação" (keyup.enter)="buscarTransacoes()">
             <button type="button" class="secondary-btn" (click)="buscarTransacoes()">Buscar</button></div>
@@ -300,6 +306,7 @@
           <div class="filter-actions">
             <button type="button" class="primary-btn" (click)="buscarTransacoes()">Aplicar filtros</button>
             <button type="button" class="secondary-btn" (click)="limparFiltros()">Limpar</button>
+            <button type="button" class="secondary-btn export-btn" (click)="exportarCsv()" [disabled]="!movimentos().length">↓ Exportar CSV</button>
           </div>
           <div class="metrics">
             <div><span>Entradas filtradas</span><strong class="green-text">{{saldoVisual(entradasPeriodo())}}</strong></div>
@@ -342,16 +349,16 @@
         </section>
       }
 
-      <footer class="footer">Banco Escola · Simulador acadêmico · Angular + Quarkus + H2 · Operações fictícias · Sem dinheiro real</footer>
+      <footer class="footer">Banco Escola · Ambiente de demonstração · Operações fictícias</footer>
     </main>
   </div>
 
   <nav class="mobile-nav" aria-label="Navegação mobile">
-    <button type="button" [class.active]="pagina()==='inicio'" (click)="ir('inicio')"><span>⌂</span>Início</button>
-    <button type="button" [class.active]="pagina()==='lancamentos'" (click)="ir('lancamentos')"><span>＋</span>Lançar</button>
-    <button type="button" [class.active]="pagina()==='transferir'" (click)="ir('transferir')"><span>⇄</span>Transferir</button>
-    <button type="button" [class.active]="pagina()==='extrato'" (click)="ir('extrato')"><span>≡</span>Extrato</button>
-    <button type="button" [class.active]="pagina()==='contas'" (click)="ir('contas')"><span>▣</span>Contas</button>
+    <button type="button" [class.active]="pagina()==='inicio'" [attr.aria-current]="pagina()==='inicio'?'page':null" (click)="ir('inicio')"><span>⌂</span>Início</button>
+    <button type="button" [class.active]="pagina()==='lancamentos'" [attr.aria-current]="pagina()==='lancamentos'?'page':null" (click)="ir('lancamentos')"><span>＋</span>Lançar</button>
+    <button type="button" [class.active]="pagina()==='transferir'" [attr.aria-current]="pagina()==='transferir'?'page':null" (click)="ir('transferir')"><span>⇄</span>Transferir</button>
+    <button type="button" [class.active]="pagina()==='extrato'" [attr.aria-current]="pagina()==='extrato'?'page':null" (click)="ir('extrato')"><span>≡</span>Extrato</button>
+    <button type="button" [class.active]="pagina()==='contas'" [attr.aria-current]="pagina()==='contas'?'page':null" (click)="ir('contas')"><span>▣</span>Contas</button>
   </nav>
 
   @if(revisao();as r){

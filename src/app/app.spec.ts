@@ -1,16 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import { App, converterCentavos } from './app';
+import { App, converterCentavos, type Movimento } from './app';
+import { gerarCsvExtrato } from './extrato-csv';
 
 describe('Banco Escola - Angular / Quarkus',()=>{
   beforeEach(async()=>{
     await TestBed.configureTestingModule({imports:[App]}).compileComponents();
   });
-  it('renderiza login JWT em cookie HttpOnly e aviso de simulação',async()=>{
+  it('mostra login simples e aviso obrigatório de simulação',async()=>{
     const fixture=TestBed.createComponent(App);
     fixture.detectChanges();await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Banco Escola');
     expect(fixture.nativeElement.textContent).toContain('SEM DINHEIRO REAL');
-    expect(fixture.nativeElement.textContent).toContain('JWT em cookie HttpOnly');
+    expect(fixture.nativeElement.textContent).toContain('Entrar na sua conta');
+    expect(fixture.nativeElement.textContent).toContain('Acesso protegido');
+    expect(fixture.nativeElement.textContent).not.toContain('Quarkus / Java');
   });
   it('converte reais em centavos sem ponto flutuante',()=>{
     expect(converterCentavos('125,50')).toBe(12550);
@@ -51,5 +54,46 @@ describe('Banco Escola - Angular / Quarkus',()=>{
     app.revisarTransferencia();
     expect(app.revisao()?.valorCentavos).toBe(2500);
     expect(app.revisao()?.destino.id).toBe(2);
+  });
+
+  it('permite alternar exibição da senha por controle acessível',async()=>{
+    const fixture=TestBed.createComponent(App);
+    fixture.detectChanges();await fixture.whenStable();
+    const input:HTMLInputElement=fixture.nativeElement.querySelector('#demo-password');
+    const toggle:HTMLButtonElement=fixture.nativeElement.querySelector('.password-toggle');
+    expect(input.type).toBe('password');
+    expect(toggle.getAttribute('aria-label')).toBe('Mostrar senha');
+    toggle.click();fixture.detectChanges();
+    expect(input.type).toBe('text');
+    expect(toggle.getAttribute('aria-label')).toBe('Ocultar senha');
+  });
+
+  it('gera CSV filtrável e impede fórmulas inseridas nas descrições',()=>{
+    const row:Movimento={
+      id:1,accountId:1,accountName:'Conta Demonstração',accountCode:'SIM-00001',
+      categoryId:1,categoryName:'Alimentação',type:'SAIDA',amountCents:12345,
+      occurredOn:'2026-12-07',description:'=2+2',transferId:null
+    };
+    const csv=gerarCsvExtrato([row]);
+    expect(csv.startsWith('\uFEFF')).toBe(true);
+    expect(csv).toContain('Alimentação');
+    expect(csv).toContain('"\'=2+2"');
+    expect(csv).toContain('"-123,45"');
+    expect(csv.split('\r\n').filter(Boolean).length).toBe(2);
+  });
+
+  it('mantém gráfico do painel independente dos filtros do extrato',async()=>{
+    const fixture=TestBed.createComponent(App);
+    fixture.detectChanges();await fixture.whenStable();
+    const app=fixture.componentInstance;
+    app.movimentosPainel.set([{
+      id:1,accountId:1,accountName:'Conta A',accountCode:'SIM-00001',
+      categoryId:1,categoryName:'Educação',type:'SAIDA',amountCents:7600,
+      occurredOn:'2026-12-07',description:'Material fictício',transferId:null
+    }]);
+    app.movimentos.set([]);
+    expect(app.chart()[0].name).toBe('Educação');
+    expect(app.chart()[0].value).toBe(7600);
+    expect(app.movimentos()).toEqual([]);
   });
 });
