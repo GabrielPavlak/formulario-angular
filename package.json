@@ -7,9 +7,10 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "backend": "node backend/server.mjs",
-    "test:backend": "node --test backend/server.test.mjs backend/features.test.mjs backend/experience.test.mjs backend/refinement.test.mjs",
-    "check": "npm run build && npm test -- --watch=false && npm run test:backend"
+    "backend": "cd quarkus-backend && mvn quarkus:dev",
+    "test:backend": "mvn -f quarkus-backend/pom.xml test",
+    "check": "npm run build && npm test -- --watch=false && npm run backend:build",
+    "backend:build": "mvn -f quarkus-backend/pom.xml clean verify"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -31,5 +32,6 @@
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
-  }
+  },
+  "description": "Banco Escola — aplicativo de gestão financeira fictícia com Quarkus e Angular"
 }
