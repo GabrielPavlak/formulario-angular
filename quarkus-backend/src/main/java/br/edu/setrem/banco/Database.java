@@ -75,7 +75,7 @@ public class Database {
     try(PreparedStatement ps=c.prepareStatement(
        "INSERT INTO accounts(name,code) VALUES (?,?)",Statement.RETURN_GENERATED_KEYS)){
       ps.setString(1,name);
-      ps.setString(2,"PENDENTE-"+UUID.randomUUID());
+      ps.setString(2,"TMP-"+UUID.randomUUID().toString().substring(0,16));
       ps.executeUpdate();
       try(ResultSet keys=ps.getGeneratedKeys()){
         if(!keys.next())throw new SQLException("ID da conta não gerado");
