@@ -9,11 +9,10 @@ import java.util.Map;
 
 @Path("/api/auth")
 @Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
 public class AuthResource {
   @Inject SessionService sessions;
 
-  @POST @Path("/login")
+  @POST @Path("/login") @Consumes(MediaType.APPLICATION_JSON)
   public Response login(Inputs.Login request){
     if(request==null||!sessions.validLogin(request.usuario(),request.senha()))
       throw new ApiException(401,"Usuário ou senha de demonstração incorretos.");
