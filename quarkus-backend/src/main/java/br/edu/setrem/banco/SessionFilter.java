@@ -6,6 +6,7 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
+import jakarta.ws.rs.container.PreMatching;
 import jakarta.ws.rs.core.Cookie;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.Provider;
@@ -15,15 +16,14 @@ import java.util.Map;
  * JWT recebido SOMENTE em cookie HttpOnly, sem token no localStorage.
  * Metodos de escrita exigem um CSRF vinculado criptograficamente ao JWT.
  */
-@Provider @Priority(Priorities.AUTHENTICATION)
+@Provider @PreMatching @Priority(Priorities.AUTHENTICATION)
 public class SessionFilter implements ContainerRequestFilter {
   @Inject SessionService sessions;
 
   @Override public void filter(ContainerRequestContext request){
-    String path=request.getUriInfo().getPath();
+    String path=request.getUriInfo().getPath().replaceFirst("^/+","");
     String method=request.getMethod();
-    if(!path.startsWith("api/")||path.equals("api/health")
-        ||path.equals("api/auth/login")||method.equals("OPTIONS"))return;
+    if(path.endsWith("health")||path.endsWith("auth/login")||method.equals("OPTIONS"))return;
     try{
       Cookie cookie=request.getCookies().get("bank_session");
       DecodedJWT jwt=sessions.verify(cookie==null?null:cookie.getValue());
