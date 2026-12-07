@@ -4,7 +4,7 @@ import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
-import javax.sql.DataSource;
+import io.agroal.api.AgroalDataSource;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -12,7 +12,7 @@ import java.util.UUID;
 /** Esquema H2 local, preparado automaticamente para a demonstracao academica. */
 @ApplicationScoped
 public class Database {
-  @Inject DataSource dataSource;
+  @Inject AgroalDataSource dataSource;
 
   void onStart(@Observes StartupEvent event) {
     try(Connection connection=dataSource.getConnection()){

@@ -3,7 +3,7 @@ package br.edu.setrem.banco;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import javax.sql.DataSource;
+import io.agroal.api.AgroalDataSource;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -15,7 +15,7 @@ import java.util.*;
  */
 @ApplicationScoped
 public class BankService {
-  @Inject DataSource dataSource;
+  @Inject AgroalDataSource dataSource;
 
   private Connection connect() throws SQLException{return dataSource.getConnection();}
   private ApiException dbError(SQLException error){
