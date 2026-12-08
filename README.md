@@ -26,6 +26,23 @@ A interface concentra o saldo consolidado, os saldos individuais e as principais
 
 O aplicativo mantém uma indicação discreta de **simulação** nas telas e nos comprovantes. Informações de arquitetura e funcionamento técnico ficam concentradas na documentação, em vez de ocupar o espaço dos controles bancários.
 
+## Cenário fictício "Gabriel" para apresentação
+
+O nome **Banco Escola** e o layout permanecem iguais. No painel, o perfil é **Gabriel**. Em uma instalação com banco **H2 novo**, são criadas três contas com transações plausíveis em reais: salário, trabalho freelancer, aluguel, supermercado, mensalidade, serviços e **duas transferências internas vinculadas**.
+
+| Conta | Saldo inicial de demonstração após as operações |
+|---|---:|
+| Gabriel - Conta corrente | **R$ 1.170,80** |
+| Gabriel - Reserva | **R$ 2.465,70** |
+| Gabriel - Estudos | **R$ 1.040,10** |
+| **Saldo geral** | **R$ 4.676,60** |
+
+Os valores estão em centavos inteiros no banco e são **apenas fictícios**, embora sejam apresentados com números realistas. A soma das transferências entre contas não altera o saldo geral.
+
+**Atenção:** o cenário é inserido **somente na criação do H2 vazio**. Se você já executou o projeto, seus dados existentes não são substituídos automaticamente. Para testar o novo cenário sem perder os antigos: pare o Quarkus, execute no PowerShell da raiz `powershell -ExecutionPolicy Bypass -File .scriptsativar-cenario-gabriel.ps1`, e depois inicie o backend. O script move o arquivo H2 anterior para um backup, se ele existir.
+
+Para estudar a apresentação: **[Resumo completo do Gabriel](docs/RESUMO-ESTUDO-GABRIEL.md)**.
+
 ## Como instalar no Windows
 
 Pré-requisitos: **JDK 21**, **Apache Maven 3.9+**, Node.js 22+, npm e Git. A primeira compilação precisa de internet.

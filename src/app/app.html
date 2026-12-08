@@ -10,7 +10,7 @@
         [attr.aria-label]="saldoOculto()?'Mostrar saldos':'Ocultar saldos'">
         {{saldoOculto()?'◉':'◎'}}
       </button>
-      <span class="avatar">D</span>
+      <span class="avatar">G</span>
       <button type="button" class="exit-link" (click)="sair()">Sair</button>
     }
   </div>
@@ -52,7 +52,7 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="profile-card">
-        <span class="profile-avatar">D</span><div><strong>Minha conta</strong><small>Perfil demonstração</small></div>
+        <span class="profile-avatar">G</span><div><strong>Gabriel</strong><small>Perfil demonstração</small></div>
       </div>
       <div class="nav-caption">PAINEL PRINCIPAL</div>
       <nav aria-label="Menu principal">
@@ -71,7 +71,7 @@
     <main class="content">
       <div class="page-top">
         <div><div class="section-eyebrow">BANCO ESCOLA · ÁREA FINANCEIRA</div>
-          <h1>@if(pagina()==='inicio'){Olá, bem-vindo! 👋}@else { {{nomePagina()}} }</h1>
+          <h1>@if(pagina()==='inicio'){Olá, Gabriel! 👋}@else { {{nomePagina()}} }</h1>
           <p>@if(pagina()==='inicio'){Uma visão completa das suas contas e movimentações.}
             @else{Consulte e organize suas informações.}</p>
         </div>
