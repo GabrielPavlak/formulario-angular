@@ -89,6 +89,9 @@ public class Database {
     return id;
   }
 
+  /** Cenario de demonstracao com valores em centavos; todos os dados sao ficticios.
+   * Executado apenas na primeira criacao do banco local (accounts vazia).
+   */
   private void seed(Connection c) throws SQLException {
     String[][] categories={
       {"Salário","ENTRADA"},{"Recebimentos","ENTRADA"},{"Outras entradas","ENTRADA"},
@@ -100,16 +103,65 @@ public class Database {
         ps.setString(1,category[0]);ps.setString(2,category[1]);ps.executeUpdate();
       }
     }
-    long a=addAccount(c,"Conta Demonstração A");
-    long b=addAccount(c,"Conta Demonstração B");
-    long extra=addAccount(c,"Conta Laboratório C");
-    LocalDate date=LocalDate.now();
-    seedMovement(c,a,1,"ENTRADA",325000,date.minusDays(10),"Salário fictício de demonstração");
-    seedMovement(c,a,4,"SAIDA",17990,date.minusDays(7),"Supermercado fictício");
-    seedMovement(c,a,10,"SAIDA",8990,date.minusDays(4),"Serviço de internet fictício");
-    seedMovement(c,b,2,"ENTRADA",175000,date.minusDays(9),"Recebimento de teste");
-    seedMovement(c,b,6,"SAIDA",12000,date.minusDays(5),"Transporte demonstrativo");
-    seedMovement(c,extra,3,"ENTRADA",85000,date.minusDays(8),"Depósito inicial fictício");
+
+    // "Banco Escola" permanece como marca. Gabriel e o titular ficticio do cenario.
+    long corrente=addAccount(c,"Gabriel - Conta corrente");
+    long reserva=addAccount(c,"Gabriel - Reserva");
+    long estudos=addAccount(c,"Gabriel - Estudos");
+    LocalDate hoje=LocalDate.now();
+
+    // Conta corrente: salario, trabalhos adicionais e despesas cotidianas.
+    seedMovement(c,corrente,1,"ENTRADA",487000,hoje.minusDays(28),"Salário mensal - crédito simulado");
+    seedMovement(c,corrente,5,"SAIDA",135000,hoje.minusDays(26),"Aluguel residencial");
+    seedMovement(c,corrente,4,"SAIDA",43876,hoje.minusDays(22),"Supermercado do bairro");
+    seedMovement(c,corrente,2,"ENTRADA",72000,hoje.minusDays(20),"Serviço freelancer - recebimento");
+    seedMovement(c,corrente,10,"SAIDA",11990,hoje.minusDays(18),"Internet residencial");
+    seedMovement(c,corrente,10,"SAIDA",21835,hoje.minusDays(16),"Conta de energia elétrica");
+    seedMovement(c,corrente,6,"SAIDA",9500,hoje.minusDays(14),"Transporte e deslocamentos");
+    seedMovement(c,corrente,7,"SAIDA",7850,hoje.minusDays(12),"Farmácia - itens pessoais");
+    seedMovement(c,corrente,8,"SAIDA",64000,hoje.minusDays(11),"Mensalidade universitária");
+    seedMovement(c,corrente,4,"SAIDA",7280,hoje.minusDays(9),"Restaurante");
+    seedMovement(c,corrente,2,"ENTRADA",17540,hoje.minusDays(8),"Reembolso de despesas");
+    seedMovement(c,corrente,9,"SAIDA",3990,hoje.minusDays(6),"Assinatura de streaming");
+    seedMovement(c,corrente,4,"SAIDA",18649,hoje.minusDays(5),"Compras de supermercado");
+    seedMovement(c,corrente,6,"SAIDA",22500,hoje.minusDays(3),"Abastecimento - posto local");
+    seedMovement(c,corrente,4,"SAIDA",2990,hoje.minusDays(1),"Café e lanche");
+
+    // Outras contas: saldos iniciais ficticios com despesas de exemplo.
+    seedMovement(c,reserva,3,"ENTRADA",168560,hoje.minusDays(27),"Reserva financeira inicial");
+    seedMovement(c,reserva,8,"SAIDA",6990,hoje.minusDays(10),"Livro para estudo");
+    seedMovement(c,estudos,3,"ENTRADA",98000,hoje.minusDays(25),"Saldo inicial para projetos");
+    seedMovement(c,estudos,8,"SAIDA",18990,hoje.minusDays(2),"Curso de programação");
+
+    // Transferencias verdadeiramente vinculadas no H2: debito + credito.
+    seedTransfer(c,corrente,reserva,85000,hoje.minusDays(7),
+      "Transferência para reserva mensal","GABRIEL-DEMO-RESERVA");
+    seedTransfer(c,corrente,estudos,25000,hoje.minusDays(4),
+      "Transferência para estudos","GABRIEL-DEMO-ESTUDOS");
+  }
+
+  private void seedTransfer(Connection c,long from,long to,long cents,LocalDate date,
+      String description,String requestKey) throws SQLException{
+    String transferId=UUID.randomUUID().toString();
+    try(PreparedStatement ps=c.prepareStatement("""
+        INSERT INTO transfers(id,request_key,from_account_id,to_account_id,amount_cents,occurred_on,description)
+        VALUES (?,?,?,?,?,?,?)""")){
+      ps.setString(1,transferId);
+      ps.setString(2,requestKey);
+      ps.setLong(3,from);ps.setLong(4,to);ps.setLong(5,cents);
+      ps.setDate(6,Date.valueOf(date));ps.setString(7,description);
+      ps.executeUpdate();
+    }
+    for(String type:new String[]{"TRANSFERENCIA_SAIDA","TRANSFERENCIA_ENTRADA"}){
+      try(PreparedStatement ps=c.prepareStatement("""
+          INSERT INTO movements(account_id,category_id,transfer_id,type,amount_cents,occurred_on,description)
+          VALUES (?,NULL,?,?,?,?,?)""")){
+        ps.setLong(1,type.equals("TRANSFERENCIA_SAIDA")?from:to);
+        ps.setString(2,transferId);ps.setString(3,type);ps.setLong(4,cents);
+        ps.setDate(5,Date.valueOf(date));ps.setString(6,description);
+        ps.executeUpdate();
+      }
+    }
   }
 
   private void seedMovement(Connection c,long accountId,long categoryId,String type,long cents,LocalDate date,String label) throws SQLException{

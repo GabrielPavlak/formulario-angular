@@ -34,6 +34,7 @@ describe('Banco Escola - Angular / Quarkus',()=>{
     ]);
     app.resumo.set({accounts:app.contas(),totalBalanceCents:45000,recentTransactions:[],mode:'simulacao'});
     fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Olá, Gabriel!');
     expect(fixture.nativeElement.textContent).toContain('Saldo geral das contas');
     expect(fixture.nativeElement.textContent).toContain('R$ 450,00');
     expect(fixture.nativeElement.textContent).toContain('Conta Demonstração A');
