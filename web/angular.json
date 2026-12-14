@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "meu-forms": {
+    "banco-escola": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -56,10 +56,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "meu-forms:build:production"
+              "buildTarget": "banco-escola:build:production"
             },
             "development": {
-              "buildTarget": "meu-forms:build:development"
+              "buildTarget": "banco-escola:build:development"
             }
           },
           "defaultConfiguration": "development",

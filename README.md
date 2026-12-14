@@ -151,7 +151,7 @@ Isto é um projeto acadêmico, não uma fintech de produção. Não inclui integ
 - [Roteiro e 15 perguntas do professor](docs/apresentacao.md)
 - [Resumo de estudo em uma página](docs/resumo-1-pagina.md)
 - [E-mail de entrega](docs/email-professor.md)
-- [Slides em PowerPoint](docs/)
+- [Roteiro dos 15 slides](docs/slides-roteiro.md) — a apresentação PowerPoint editável também está disponível como anexo desta conversa
 
 **Link público:** https://github.com/GabrielPavlak/formulario-angular
 
