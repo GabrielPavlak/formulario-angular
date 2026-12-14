@@ -18,21 +18,43 @@ export class EntrarComponent {
  readonly salvando=signal(false);
  readonly erro=signal('');
  readonly form=this.fb.group({
-   nome:['',[Validators.required,Validators.minLength(2)]],
+   // O nome é obrigatório só para criar uma conta, nunca para efetuar login.
+   nome:[''],
    email:['',[Validators.required,Validators.email]],
    senha:['',[Validators.required,Validators.minLength(8)]]
  });
- alternar():void{this.cadastro.set(!this.cadastro());this.erro.set('');}
- async enviar():Promise<void>{
+ alternar():void{
+   const cadastrando=!this.cadastro();
+   this.cadastro.set(cadastrando);
+   const nome=this.form.controls.nome;
+   if(cadastrando)nome.setValidators([Validators.required,Validators.minLength(2),Validators.maxLength(100)]);
+   else nome.clearValidators();
+   nome.updateValueAndValidity();
    this.erro.set('');
-   if(this.form.invalid){this.form.markAllAsTouched();return;}
+ }
+ async enviar():Promise<void>{
+   if(this.salvando())return;
+   this.erro.set('');
+   if(this.form.invalid){
+     this.form.markAllAsTouched();
+     this.erro.set(this.cadastro()
+       ?'Confira nome, e-mail e senha. A senha precisa ter pelo menos 8 caracteres.'
+       :'Informe um e-mail válido e uma senha com pelo menos 8 caracteres.');
+     return;
+   }
    this.salvando.set(true);
    const {nome,email,senha}=this.form.getRawValue();
    try{
      if(this.cadastro())await this.auth.registrar(nome,email,senha);
      else await this.auth.entrar(email,senha);
      await this.router.navigateByUrl('/sistema');
-   }catch(e:any){this.erro.set(e?.error?.erro??'Não foi possível entrar. Confira seus dados.');}
+   }catch(e:any){
+     if(e?.status===0){
+       this.erro.set('Não foi possível conectar ao servidor. Verifique se o Quarkus e o PostgreSQL estão iniciados.');
+     }else{
+       this.erro.set(e?.error?.erro??'Não foi possível entrar. Confira seus dados.');
+     }
+   }
    finally{this.salvando.set(false);}
  }
 }
