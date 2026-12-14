@@ -6,9 +6,11 @@ export function dataBR(date:string):string{
 }
 export function extratoCsv(rows:readonly {datatransacao:string;descricao:string;tipo:string;valor:number;contaNome:string;categoriaNome:string|null}[]):string{
  const guard=(s:string)=>'"'+(/^[\s]*[=+@\-]/.test(s)?"'"+s:s).replace(/\r\n|\n|\r/g,' ').replace(/"/g,'""')+'"';
- const lines=rows.map(t=>[
- dataBR(t.datatransacao),t.descricao,t.contaNome,t.categoriaNome??'Transferência',t.tipo==='E'?'Entrada':'Saída',
- ((t.tipo==='S'?-1:1)*Number(t.valor)).toFixed(2).replace('.',',')
- ].map(guard).join(';'));
+ const lines=rows.map(t=>{
+   const valor=((t.tipo==='S'?-1:1)*Number(t.valor)).toFixed(2).replace('.',',');
+   const texto=[dataBR(t.datatransacao),t.descricao,t.contaNome,
+     t.categoriaNome??'Transferência',t.tipo==='E'?'Entrada':'Saída'];
+   return [...texto.map(guard),'"'+valor+'"'].join(';');
+ });
  return '\uFEFF'+[['Data','Descrição','Conta','Categoria','Tipo','Valor (R$)'].map(guard).join(';'),...lines].join('\r\n')+'\r\n';
 }

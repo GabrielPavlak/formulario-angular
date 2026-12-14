@@ -1,14 +1,14 @@
 {
-  "name":"banco-escola-workspace",
-  "version":"2.0.0",
-  "private":true,
-  "scripts":{
-    "backend":"node scripts/start-api.mjs",
-    "start":"npm run start --prefix web",
-    "install:web":"npm install --prefix web",
-    "build":"npm run build --prefix web",
-    "test:web":"npm run test --prefix web",
-    "test:backend":"mvn -f api/pom.xml test",
-    "check":"npm run build && npm run test:web && npm run test:backend"
+  "name": "banco-escola-workspace",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "backend": "node scripts/start-api.mjs",
+    "start": "npm run start --prefix web",
+    "install:web": "npm install --prefix web",
+    "build": "npm run build --prefix web",
+    "test:web": "npm run test --prefix web",
+    "test:backend": "node scripts/test-api.mjs",
+    "check": "npm run build && npm run test:web && npm run test:backend"
   }
 }

@@ -1,137 +1,158 @@
-# Banco Escola — Projeto Semestral SETREM
+# Banco Escola — Gestão Financeira Pessoal
 
-**Gestão financeira fictícia em Angular 22 + Quarkus 3.40.2 (Java 21) + banco H2 SQL.**
-Prof. Tiago Seibel — Programação Orientada a Objeto. Entrega final: 07/12/2026.
+**Gabriel Pavlak · Programação Orientada a Objetos · SETREM · Prof. Tiago Luis Cesa Seibel**
 
-**SIMULAÇÃO, SEM DINHEIRO REAL.** Nenhuma operação, conta ou cartão é bancário de verdade.
+Aplicação full-stack de gestão financeira: **Angular 22 + Angular Material** no site, **Java 21 + Quarkus 3.40.2 LTS + Hibernate ORM/Panache** na API e **PostgreSQL 17** no banco. A interface mantém o visual azul-marinho e verde-água do Banco Escola.
 
-## Todos os requisitos da avaliação
+> **Ambiente de simulação:** contas, valores e movimentações de demonstração são fictícios. Não envia Pix nem realiza operações com instituições financeiras.
 
-| Obrigatório | Onde encontrar |
+## Da planilha ao sistema
+
+A ideia é transformar uma planilha de gastos pessoais em software. Cada **linha do Excel** equivale a uma transação. As colunas **Conta** e **Categoria** viram cadastros relacionais. Os **filtros** da planilha viram consultas por conta/categoria/mês, e as **somas** passam a alimentar o painel de saldos.
+
+| Requisito da avaliação | Onde está |
 |---|---|
-| Frontend Angular | src/app/app.ts, src/app/app.html, src/app/app.css |
-| Backend Quarkus | quarkus-backend/pom.xml e classes Java em src/main/java |
-| Cadastro de contas | Menu Contas / POST /api/accounts |
-| Cadastro de categorias | Menu Categorias / POST /api/categories |
-| Lançamentos de entradas e saídas | Menu Lançamentos / POST /api/transactions |
-| Filtro por conta e categoria | Menu Extrato e filtros / GET /api/transactions |
-| Transferências entre contas | Menu Transferências / POST /api/transfers |
-| Saldo por conta e geral | Menu Início / GET /api/overview |
-| JWT em cookie HttpOnly | SessionService.java e SessionFilter.java |
-| Compilação e execução | Instruções a seguir e GitHub Actions |
+| Quarkus + Angular | `api/` e `web/` |
+| Contas com saldo inicial: criar, ler, editar, excluir | `FinanceiroService` / `FinanceiroController` |
+| Categorias: CRUD | `Categoria`, `FinanceiroService` |
+| Transações: CRUD com dia, descrição, valor, tipo, conta e categoria | `Transacao` (`descricao varchar(500)`, `valor numeric(12,2)`, `tipo E/S`) |
+| Filtro combinado conta + categoria | GET `/api/transacoes` |
+| Transferência entre contas | POST `/api/transferencias` e `@Transactional` |
+| Saldo individual + geral | GET `/api/painel`; `Conta.saldo()` |
+| Cadastro/login/sair; JWT HttpOnly | `AuthController`, `Sessao`, `auth.guard.ts` |
 
-## Experiência visual
+O projeto inclui também resumo mensal, gráficos de categorias, busca textual, exportação CSV Excel PT-BR e formulário de confirmação antes de transferir.
 
-A interface concentra o saldo consolidado, os saldos individuais e as principais operações em um painel responsivo. O extrato permite **pesquisa, filtros por conta/categoria/tipo/período e exportação CSV dos resultados exibidos**. O painel de gastos consulta seus próprios dados, sem ser alterado pelos filtros do extrato. Para acessibilidade, foram aprimorados os controles de senha, a navegação por teclado, o indicador de página ativa e os alvos de toque.
+## 1. Requisitos no computador
 
-O aplicativo mantém uma indicação discreta de **simulação** nas telas e nos comprovantes. Informações de arquitetura e funcionamento técnico ficam concentradas na documentação, em vez de ocupar o espaço dos controles bancários.
+**Windows 10/11** com JDK 21, Maven 3.9+, Node.js 22+, Git e PostgreSQL 17. O caminho mais fácil para PostgreSQL é Docker Desktop gratuito.
 
-## Cenário fictício "Gabriel" para apresentação
+Para diagnosticar sua máquina em um único comando PowerShell (na raiz):
 
-O nome **Banco Escola** e o layout permanecem iguais. No painel, o perfil é **Gabriel**. Em uma instalação com banco **H2 novo**, são criadas três contas com transações plausíveis em reais: salário, trabalho freelancer, aluguel, supermercado, mensalidade, serviços e **duas transferências internas vinculadas**.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\diagnostico.ps1
+```
 
-| Conta | Saldo inicial de demonstração após as operações |
-|---|---:|
-| Gabriel - Conta corrente | **R$ 1.170,80** |
-| Gabriel - Reserva | **R$ 2.465,70** |
-| Gabriel - Estudos | **R$ 1.040,10** |
-| **Saldo geral** | **R$ 4.676,60** |
+Se faltar algum programa, instale pelo terminal do Windows, quando disponível:
 
-Os valores estão em centavos inteiros no banco e são **apenas fictícios**, embora sejam apresentados com números realistas. A soma das transferências entre contas não altera o saldo geral.
+```powershell
+winget install --id EclipseAdoptium.Temurin.21.JDK -e
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Apache.Maven -e
+winget install --id Git.Git -e
+winget install --id GitHub.cli -e
+```
 
-**Atenção:** o cenário é inserido **somente na criação do H2 vazio**. Se você já executou o projeto, seus dados existentes não são substituídos automaticamente. Para testar o novo cenário sem perder os antigos: pare o Quarkus, execute no PowerShell da raiz `powershell -ExecutionPolicy Bypass -File .scriptsativar-cenario-gabriel.ps1`, e depois inicie o backend. O script move o arquivo H2 anterior para um backup, se ele existir.
+Para PostgreSQL, instale Docker Desktop e execute `docker compose up -d`. Se não usar Docker, configure PostgreSQL local com banco `banco_escola`, usuário `banco_escola` e senha local via variáveis `DATABASE_JDBC_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`. Não coloque credenciais reais no Git.
 
-Para estudar a apresentação: **[Resumo completo do Gabriel](docs/RESUMO-ESTUDO-GABRIEL.md)**.
+## 2. Instalação e execução
 
-## Como instalar no Windows
+**Clonar do zero:**
 
-Pré-requisitos: **JDK 21**, **Apache Maven 3.9+**, Node.js 22+, npm e Git. A primeira compilação precisa de internet.
+```powershell
+git clone https://github.com/GabrielPavlak/formulario-angular.git
+cd formulario-angular
+npm install --prefix web
+docker compose up -d
+```
 
-**Novo projeto:**
+**Atualizar projeto já existente:**
 
-    git clone https://github.com/GabrielPavlak/formulario-angular.git
-    cd formulario-angular
-    npm ci
+```powershell
+git fetch origin
+git switch main
+git pull origin main
+npm install --prefix web
+docker compose up -d
+```
 
-**Se o projeto já existe:**
+Abra dois terminais na raiz:
 
-    git fetch origin
-    git switch main
-    git pull origin main
-    npm ci
+**Terminal A — backend**
 
-Abra dois terminais na pasta raiz do projeto.
+```powershell
+npm run backend
+```
 
-**Terminal 1 — iniciar o Quarkus (porta 8080):**
+O script gera um segredo JWT e uma senha demonstrativa **somente em arquivos locais ignorados pelo Git**, inicia Quarkus na porta **8080** e imprime no terminal a senha do usuário fictício `gabriel.demo@bancoescola.local`. Copie essa senha para entrar. Ela não foi colocada no repositório.
 
-    npm run backend
+**Terminal B — frontend**
 
-O comando executa Maven dentro da pasta quarkus-backend. Alternativa manual:
+```powershell
+npm start
+```
 
-    cd quarkus-backend
-    mvn quarkus:dev
+Abra **http://127.0.0.1:4200**. O Angular envia `/api` via proxy local para **http://127.0.0.1:8080**, sem CORS. Use um navegador moderno.
 
-Confira a API em http://127.0.0.1:8080/api/health
+**Primeiro acesso:** faça login no perfil Gabriel (senha exibida no terminal do Quarkus) ou escolha **Criar minha conta**. Cada novo usuário recebe categorias padrão.
 
-**Terminal 2 — iniciar Angular (porta 4200):**
+**Importante:** os registros H2 da versão anterior **não são migrados automaticamente** ao PostgreSQL. O H2 histórico permanece disponível no Git e em seus backups anteriores, mas não é importado para o novo sistema.
 
-    npm start
+## 3. Como rodar os testes
 
-Navegue em **http://localhost:4200**. O proxy Angular envia /api para o Quarkus.
+Com PostgreSQL em execução:
 
-Login de teste (SOMENTE no perfil dev): usuário **demo** e senha **demo123456**. Não use credenciais reais.
+```powershell
+npm run build
+npm run test:web
+npm run test:backend
+```
 
-## Compilação e testes
+Ou use `npm run check` para compilar e testar. O GitHub Actions tem jobs separados de Angular e Quarkus/PostgreSQL.
 
-Na raiz:
+As dependências Maven e npm são baixadas gratuitamente na primeira execução. A aplicação **não está hospedada na internet**: o link do GitHub contém o código que o professor pode compilar e testar no notebook.
 
-    npm run build
-    npm test -- --watch=false
-    npm run backend:build
+## 4. Estrutura
 
-Ou tudo em um único comando:
+```text
+api/
+  pom.xml
+  src/main/java/br/edu/setrem/banco/
+    entity/       Usuario, Conta, Categoria, Transacao
+    dto/          Records (dados de entrada e saída)
+    service/      Regras, saldo e transações atômicas
+    controller/   Endpoints REST
+    security/     JWT HttpOnly e anti-CSRF
+    exception/    Erros do domínio
+  src/test/       Testes de integração RestAssured
+web/
+  angular.json
+  package.json
+  src/app/
+    auth.service.ts  auth.guard.ts  csrf.interceptor.ts
+    entrar.component.*
+    sistema.component.*
+    format.ts
+scripts/
+  start-api.mjs    test-api.mjs    diagnostico.ps1
+docs/
+  conferencia.md   apresentacao.md   resumo-1-pagina.md
+  email-professor.md
+docker-compose.yml
+```
 
-    npm run check
+## 5. Conceitos de POO
 
-O pacote Quarkus é compilado usando Maven. CI do GitHub executa build e testes Java e Angular.
+- **Encapsulamento:** `Usuario.definirSenha()` grava hash privado e `senhaConfere()` compara com BCrypt; não enviamos senhas em JSON.
+- **Herança:** as quatro entidades herdam de `PanacheEntity`; as exceções próprias herdam de `RuntimeException`.
+- **Responsabilidade dos objetos:** `Conta.saldo()` calcula o valor do histórico; controladores só recebem HTTP; serviços aplicam as regras.
+- **Records:** DTOs de entrada e saída são tipos claros, sem exposição direta das entidades.
+- **Transações:** `@Transactional` garante débito e crédito simultâneos em transferência.
 
-## Arquitetura
+## 6. Segurança e limites
 
-Angular (componentes, formulários, filtros, visualização) → API REST Quarkus (Java, regras, JWT) → H2 SQL (contas, categorias, movimentos, transferências).
+O dono dos dados vem **sempre do `sub` do JWT assinado**, armazenado no cookie **HttpOnly, SameSite=Strict** por 1 hora. As rotas privadas têm `@Authenticated`. Requisições POST/PUT/DELETE exigem cabeçalho `X-Requested-With`; senha usa BCrypt. IDs de outros usuários respondem 404.
 
-Classes principais:
+Isto é um projeto acadêmico, não uma fintech de produção. Não inclui integração bancária real, MFA, antifraude, governança de segredos em produção ou auditoria regulatória. Evite colocar dados sensíveis reais.
 
-- **BankResource**: endpoints REST
-- **BankService**: regras e transações monetárias
-- **Database**: tabelas e dados fictícios de demonstração
-- **Inputs**: records Java com objetos de entrada
-- **SessionService**: criação e verificação do JWT
-- **SessionFilter**: verificação do cookie e cabeçalho CSRF
+## 7. Preparar a apresentação
 
-Valores financeiros são inteiros em centavos. Transferências usam uma transação SQL única, bloqueio de linhas de contas, validação de saldo e identificador único de requisição para prevenir duplicidade.
+- [Conferência passo a passo](docs/conferencia.md)
+- [Roteiro e 15 perguntas do professor](docs/apresentacao.md)
+- [Resumo de estudo em uma página](docs/resumo-1-pagina.md)
+- [E-mail de entrega](docs/email-professor.md)
+- [Slides em PowerPoint](docs/)
 
-O JWT assinado é guardado em **cookie HttpOnly + SameSite=Strict**. Não fica em localStorage, sessionStorage ou variável Angular. Para POST, o servidor exige um cabeçalho CSRF que corresponde à sessão.
+**Link público:** https://github.com/GabrielPavlak/formulario-angular
 
-O perfil de desenvolvimento configura um único usuário de demonstração. Para executar outro perfil, forneça variáveis de ambiente BANCO_JWT_SECRET (ao menos 32 bytes) e BANCO_DEMO_PASSWORD, além de servidor HTTPS para que o cookie Secure funcione. **Não usar em produção financeira**: faltam autenticação por usuário final, segregação de contas, auditoria bancária e proteção antifraude real.
-
-## Dados e migração
-
-A base nova é H2 e fica em quarkus-backend/data/banco-escola.mv.db. O sistema cria três contas e dados de demonstração só na primeira inicialização. O arquivo local do banco não deve ser enviado ao GitHub.
-
-**O banco SQLite da versão anterior com Node.js não é convertido automaticamente.** Guarde uma cópia do SQLite antigo se precisar dos lançamentos anteriores. A nova versão usa Quarkus como backend oficial.
-
-O cartão da tela inicial é decorativo, sem dados bancários ou funções de pagamento reais.
-
-## Apresentação
-
-Consulte:
-- docs/REQUISITOS-PROF-TIAGO.md — checklist de avaliação
-- docs/ROTEIRO-APRESENTACAO.md — execução, demonstração e explicação de POO
-
-Fonte da orientação: captura fornecida pelo aluno, Prof. Tiago Seibel.
-
-Referências técnicas:
-- https://quarkus.io/guides/datasource/
-- https://quarkus.io/guides/getting-started-testing/
-- https://www.rfc-editor.org/rfc/rfc7519
-- https://www.w3.org/TR/WCAG22/
+Referências técnicas: [Quarkus Panache](https://quarkus.io/guides/hibernate-orm-panache/), [Quarkus JWT](https://quarkus.io/guides/security-jwt/), [Angular](https://angular.dev/), [Angular Material](https://material.angular.dev/), [WCAG 2.2](https://www.w3.org/TR/WCAG22/).

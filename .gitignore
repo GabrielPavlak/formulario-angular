@@ -10,3 +10,5 @@ api/.dev-demo-password
 api/.env
 api/.env.local
 *.log
+api/.dev-jwk.json
+api/.test-jwk.json
