@@ -25,7 +25,9 @@ O projeto inclui também resumo mensal, gráficos de categorias, busca textual, 
 
 ## 1. Requisitos no computador
 
-**Windows 10/11** com JDK 21, Maven 3.9+, Node.js 22+, Git e PostgreSQL 17. O caminho mais fácil para PostgreSQL é Docker Desktop gratuito.
+**Windows 10/11** com JDK 21, Node.js 22+, Git e PostgreSQL 17. O caminho mais fácil para PostgreSQL é Docker Desktop gratuito.
+
+**Não é preciso instalar o Maven:** a pasta `api/` traz o Maven Wrapper (`mvnw` / `mvnw.cmd`), que baixa o Maven 3.9.9 sozinho na primeira execução. Os scripts `npm run backend` e `npm run test:backend` já usam o wrapper e conferem antes se o Java é 21 ou mais novo.
 
 Para diagnosticar sua máquina em um único comando PowerShell (na raiz):
 
@@ -38,7 +40,6 @@ Se faltar algum programa, instale pelo terminal do Windows, quando disponível:
 ```powershell
 winget install --id EclipseAdoptium.Temurin.21.JDK -e
 winget install --id OpenJS.NodeJS.LTS -e
-winget install --id Apache.Maven -e
 winget install --id Git.Git -e
 winget install --id GitHub.cli -e
 ```
@@ -102,11 +103,22 @@ Ou use `npm run check` para compilar e testar. O GitHub Actions tem jobs separad
 
 As dependências Maven e npm são baixadas gratuitamente na primeira execução. A aplicação **não está hospedada na internet**: o link do GitHub contém o código que o professor pode compilar e testar no notebook.
 
+### Problemas comuns
+
+| Sintoma | Causa e solução |
+|---|---|
+| `Este projeto precisa de Java 21...` | O terminal está usando um Java antigo (ex.: Java 8). Instale o JDK 21 (`winget install --id EclipseAdoptium.Temurin.21.JDK -e`), feche e abra o terminal. Se continuar, aponte a variável `JAVA_HOME` para a pasta do JDK 21. |
+| `docker compose up -d` falha com `port is already allocated` | Já existe outro PostgreSQL na porta 5432. Use outra porta no terminal **antes** de subir o banco e a API: `$env:POSTGRES_PORT="5433"`, depois `docker compose up -d` e `npm run backend` no mesmo terminal (os scripts leem a mesma variável). |
+| `failed to connect to the docker API` | O Docker Desktop está fechado. Abra-o, espere ficar "running" e repita `docker compose up -d`. |
+| `Connection refused` no Quarkus | O PostgreSQL não está no ar ou está em outra porta. Confira com `docker ps` e com `POSTGRES_PORT`. |
+| Esqueci a senha do usuário de demonstração | Ela fica salva localmente em `api/.dev-demo-password` (arquivo ignorado pelo Git). |
+
 ## 4. Estrutura
 
 ```text
 api/
   pom.xml
+  mvnw  mvnw.cmd  Maven Wrapper (dispensa instalar o Maven)
   src/main/java/br/edu/setrem/banco/
     entity/       Usuario, Conta, Categoria, Transacao
     dto/          Records (dados de entrada e saída)
@@ -124,7 +136,7 @@ web/
     sistema.component.*
     format.ts
 scripts/
-  start-api.mjs    test-api.mjs    diagnostico.ps1
+  start-api.mjs    test-api.mjs    ambiente.mjs    diagnostico.ps1
 docs/
   conferencia.md   apresentacao.md   resumo-1-pagina.md
   email-professor.md
