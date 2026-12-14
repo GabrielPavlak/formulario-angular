@@ -18,14 +18,30 @@ export class EntrarComponent {
  readonly salvando=signal(false);
  readonly erro=signal('');
  readonly form=this.fb.group({
-   nome:['',[Validators.required,Validators.minLength(2)]],
+   // O nome é obrigatório só para criar uma conta, nunca para efetuar login.
+   nome:[''],
    email:['',[Validators.required,Validators.email]],
    senha:['',[Validators.required,Validators.minLength(8)]]
  });
- alternar():void{this.cadastro.set(!this.cadastro());this.erro.set('');}
- async enviar():Promise<void>{
+ alternar():void{
+   const cadastrando=!this.cadastro();
+   this.cadastro.set(cadastrando);
+   const nome=this.form.controls.nome;
+   if(cadastrando)nome.setValidators([Validators.required,Validators.minLength(2),Validators.maxLength(100)]);
+   else nome.clearValidators();
+   nome.updateValueAndValidity();
    this.erro.set('');
-   if(this.form.invalid){this.form.markAllAsTouched();return;}
+ }
+ async enviar():Promise<void>{
+   if(this.salvando())return;
+   this.erro.set('');
+   if(this.form.invalid){
+     this.form.markAllAsTouched();
+     this.erro.set(this.cadastro()
+       ?'Confira nome, e-mail e senha. A senha precisa ter pelo menos 8 caracteres.'
+       :'Informe um e-mail válido e uma senha com pelo menos 8 caracteres.');
+     return;
+   }
    this.salvando.set(true);
    const {nome,email,senha}=this.form.getRawValue();
    try{
