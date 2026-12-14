@@ -32,14 +32,13 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: api/pom.xml
-      - name: Gerar chave de assinatura e verificação somente para testes
-        run: |
-          secret="$(openssl rand -hex 32)"
-          echo "JWT_SECRET=$secret" >> "$GITHUB_ENV"
-          JWT_SECRET="$secret" node -e "const fs=require('fs');const secret=process.env.JWT_SECRET;fs.writeFileSync('api/.test-jwk.json',JSON.stringify({kty:'oct',k:Buffer.from(secret).toString('base64url'),alg:'HS256'}))"
-          echo "JWT_JWK_LOCATION=$GITHUB_WORKSPACE/api/.test-jwk.json" >> "$GITHUB_ENV"
-      - name: Validar API PostgreSQL
-        run: mvn -B -f api/pom.xml clean verify
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testar configuração da porta PostgreSQL
+        run: npm run test:ambiente
+      - name: Validar API PostgreSQL pelo Maven Wrapper
+        run: npm run test:backend
   frontend:
     runs-on: ubuntu-latest
     steps:

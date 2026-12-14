@@ -171,7 +171,6 @@ public class FinanceiroService {
      try{ym=YearMonth.parse(mes);}catch(Exception e){throw RegraNegocioException.invalido("Mês inválido.");}
    }
    if(busca!=null&&busca.length()>100)throw RegraNegocioException.invalido("Busca muito longa.");
-   StringBuilder hql=new StringBuilder("usuario.id = ?1");
    Map<String,Object> named=new HashMap<>();
    named.put("usuario",u.id);
    String q="usuario.id = :usuario";
