@@ -10,7 +10,9 @@ export class AuthService {
    try{this.usuario.set(await firstValueFrom(this.http.get<Usuario>('/api/auth/me')));return true;}
    catch{this.usuario.set(null);return false;}
  }
+ esquecer():void{this.usuario.set(null);}
  async entrar(email:string,senha:string):Promise<void>{
+   this.esquecer();
    const usuario=await firstValueFrom(this.http.post<Usuario>('/api/auth/login',{email,senha}));
    this.usuario.set(usuario);
  }
@@ -20,6 +22,6 @@ export class AuthService {
  }
  async sair():Promise<void>{
    try{await firstValueFrom(this.http.post('/api/auth/sair',{}));}
-   finally{this.usuario.set(null);}
+   finally{this.esquecer();}
  }
 }

@@ -86,6 +86,18 @@ Abra **http://127.0.0.1:4200**. O Angular envia `/api` via proxy local para **ht
 
 **Primeiro acesso:** faça login no perfil Gabriel (senha exibida no terminal do Quarkus) ou escolha **Criar minha conta**. Cada novo usuário recebe categorias padrão.
 
+### Se o login não funcionar
+
+1. Atualize o código com `git pull origin main` e reinstale as dependências do frontend com `npm install --prefix web`.
+2. Confirme o backend em `http://127.0.0.1:8080/api/health`. Se não responder, inicie o PostgreSQL e o Quarkus pelo terminal.
+3. Para entrar no modo **login**, basta preencher **e-mail e senha**. O campo "Nome completo" é obrigatório somente no **cadastro**.
+4. Entre no perfil demonstrativo usando o e-mail `gabriel.demo@bancoescola.local` e a senha mostrada pelo terminal. **Se o banco já tinha o usuário Gabriel e a senha local foi alterada desde a criação**, a senha exibida pode não corresponder ao hash salvo no PostgreSQL. Nesse caso, cadastre outro usuário para testar. **Não apague o banco de dados nem o volume Docker para solucionar o login**, pois isso pode destruir lançamentos.
+5. Um cookie JWT vencido não deve impedir um novo login. Recarregue a página após atualizar o backend; o sistema substituirá o cookie ao autenticar novamente.
+6. Se o servidor estiver desligado, a tela de login exibirá uma mensagem de conexão em vez de aparentar não fazer nada.
+
+Você também pode acompanhar os erros de rede pelo navegador em **F12 → Rede → /api/auth/login**; não publique tokens ou senhas em capturas de tela.
+
+
 **Importante:** os registros H2 da versão anterior **não são migrados automaticamente** ao PostgreSQL. O H2 histórico permanece disponível no Git e em seus backups anteriores, mas não é importado para o novo sistema.
 
 ## 3. Como rodar os testes

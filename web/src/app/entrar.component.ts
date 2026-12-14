@@ -32,7 +32,13 @@ export class EntrarComponent {
      if(this.cadastro())await this.auth.registrar(nome,email,senha);
      else await this.auth.entrar(email,senha);
      await this.router.navigateByUrl('/sistema');
-   }catch(e:any){this.erro.set(e?.error?.erro??'Não foi possível entrar. Confira seus dados.');}
+   }catch(e:any){
+     if(e?.status===0){
+       this.erro.set('Não foi possível conectar ao servidor. Verifique se o Quarkus e o PostgreSQL estão iniciados.');
+     }else{
+       this.erro.set(e?.error?.erro??'Não foi possível entrar. Confira seus dados.');
+     }
+   }
    finally{this.salvando.set(false);}
  }
 }

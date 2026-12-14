@@ -106,7 +106,10 @@ export class SistemaComponent implements OnInit {
  }
  private falha(e:any):void{
   this.erro.set(e?.error?.erro??'Não foi possível concluir a operação.');
-  if(e?.status===401)void this.router.navigateByUrl('/entrar');
+  if(e?.status===401){
+   this.auth.esquecer();
+   void this.router.navigateByUrl('/entrar');
+  }
  }
  async carregar():Promise<void>{
   this.carregando.set(true);
