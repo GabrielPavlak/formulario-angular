@@ -1,37 +1,14 @@
 {
-  "name": "meu-forms",
-  "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "backend": "cd quarkus-backend && mvn quarkus:dev",
-    "test:backend": "mvn -f quarkus-backend/pom.xml test",
-    "check": "npm run build && npm test -- --watch=false && npm run backend:build",
-    "backend:build": "mvn -f quarkus-backend/pom.xml clean verify"
-  },
-  "private": true,
-  "packageManager": "npm@10.9.9",
-  "dependencies": {
-    "@angular/common": "^22.2.0",
-    "@angular/compiler": "^22.2.0",
-    "@angular/core": "^22.2.0",
-    "@angular/forms": "^22.2.0",
-    "@angular/platform-browser": "^22.2.0",
-    "@angular/router": "^22.2.0",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
-  },
-  "devDependencies": {
-    "@angular/build": "^22.2.4",
-    "@angular/cli": "^22.2.4",
-    "@angular/compiler-cli": "^22.2.0",
-    "jsdom": "^30.0.0",
-    "prettier": "^3.8.1",
-    "typescript": "~6.0.2",
-    "vitest": "^5.0.0"
-  },
-  "description": "Banco Escola — aplicativo de gestão financeira fictícia com Quarkus e Angular"
+  "name":"banco-escola-workspace",
+  "version":"2.0.0",
+  "private":true,
+  "scripts":{
+    "backend":"node scripts/start-api.mjs",
+    "start":"npm run start --prefix web",
+    "install:web":"npm install --prefix web",
+    "build":"npm run build --prefix web",
+    "test:web":"npm run test --prefix web",
+    "test:backend":"mvn -f api/pom.xml test",
+    "check":"npm run build && npm run test:web && npm run test:backend"
+  }
 }

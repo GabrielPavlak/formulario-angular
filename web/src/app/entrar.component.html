@@ -1,0 +1,41 @@
+<div class="login-layout">
+  <section class="login-brand">
+    <div class="logo"><span>▣</span> Banco Escola</div>
+    <p class="subheading">SEU ESPAÇO FINANCEIRO</p>
+    <h1>Seu dinheiro,<br><em>tudo em ordem.</em></h1>
+    <p class="intro">Organize contas, acompanhe despesas e tenha seus saldos em um único lugar.</p>
+    <div class="benefits"><span>✓ Saldo de todas as contas</span><span>✓ Receitas e despesas organizadas</span><span>✓ Extrato com filtros e planilha</span></div>
+    <p class="disclaimer">Ambiente de simulação. Nenhum dinheiro real é movimentado.</p>
+  </section>
+  <mat-card class="login-card">
+    <mat-card-content>
+      <div class="login-symbol">🔐</div>
+      <h2>{{cadastro()?'Criar minha conta':'Entrar na minha conta'}}</h2>
+      <p>Preencha os dados para {{cadastro()?'começar':'acessar seu painel'}}.</p>
+      <form [formGroup]="form" (ngSubmit)="enviar()">
+        @if(cadastro()){
+          <mat-form-field appearance="outline"><mat-label>Nome completo</mat-label>
+            <input matInput formControlName="nome" autocomplete="name">
+          </mat-form-field>
+        }
+        <mat-form-field appearance="outline"><mat-label>E-mail</mat-label>
+          <input matInput formControlName="email" type="email" autocomplete="email">
+        </mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Senha</mat-label>
+          <input matInput formControlName="senha" [type]="mostrarSenha()?'text':'password'"
+            [attr.autocomplete]="cadastro()?'new-password':'current-password'">
+          <button matSuffix mat-button type="button" (click)="mostrarSenha.set(!mostrarSenha())"
+            [attr.aria-label]="mostrarSenha()?'Ocultar senha':'Mostrar senha'">{{mostrarSenha()?'Ocultar':'Mostrar'}}</button>
+        </mat-form-field>
+        @if(erro()){<p class="error" role="alert">{{erro()}}</p>}
+        <button mat-flat-button class="submit" [disabled]="salvando()" type="submit">
+          {{salvando()?'Processando...':(cadastro()?'Criar cadastro':'Entrar')}}
+        </button>
+      </form>
+      <button mat-button class="switch" (click)="alternar()">
+        {{cadastro()?'Já tenho conta. Entrar':'Não tenho conta. Cadastrar-me'}}
+      </button>
+      <p class="security">Acesso protegido · JWT em cookie HttpOnly</p>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,4 +1,4 @@
-name: Banco Escola 2 - Quarkus Panache PostgreSQL
+name: Banco Escola 2 - PostgreSQL, Quarkus e Angular
 on:
   push:
     branches: [main, feature/gestao-financeira-panache-postgresql]
@@ -32,7 +32,20 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: api/pom.xml
-      - name: Gerar chave de teste local ao runner
+      - name: Gerar chave temporária exclusiva do job
         run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-      - name: Testar API com PostgreSQL
+      - name: Validar API PostgreSQL
         run: mvn -B -f api/pom.xml clean verify
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependências
+        run: npm install --prefix web
+      - name: Compilar Angular
+        run: npm run build --prefix web
+      - name: Testes Angular
+        run: npm run test --prefix web

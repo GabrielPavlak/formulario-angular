@@ -1,0 +1,26 @@
+{
+  "name":"banco-escola-web",
+  "version":"2.0.0",
+  "private":true,
+  "scripts":{"start":"ng serve --host 127.0.0.1","build":"ng build","test":"ng test --watch=false"},
+  "dependencies":{
+    "@angular/common":"^22.3.3",
+    "@angular/compiler":"^22.3.3",
+    "@angular/core":"^22.3.3",
+    "@angular/forms":"^22.3.3",
+    "@angular/platform-browser":"^22.3.3",
+    "@angular/router":"^22.3.3",
+    "@angular/material":"^22.3.3",
+    "@angular/cdk":"^22.3.3",
+    "rxjs":"~7.8.0",
+    "tslib":"^2.3.0"
+  },
+  "devDependencies":{
+    "@angular/build":"^22.3.3",
+    "@angular/cli":"^22.3.3",
+    "@angular/compiler-cli":"^22.3.3",
+    "typescript":"~6.0.2",
+    "vitest":"^5.0.0",
+    "jsdom":"^30.0.0"
+  }
+}
