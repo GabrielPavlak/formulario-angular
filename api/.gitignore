@@ -1,0 +1,9 @@
+target/
+.env
+.env.*
+!.env.example
+.dev-jwt-secret
+*.log
+.dev-demo-password
+.dev-jwk.json
+.test-jwk.json
