@@ -1,0 +1,4 @@
+* text=auto
+# O Maven Wrapper para Linux/macOS precisa de LF; o de Windows, de CRLF.
+api/mvnw text eol=lf
+*.cmd text eol=crlf

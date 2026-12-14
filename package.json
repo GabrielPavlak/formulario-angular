@@ -9,6 +9,7 @@
     "build": "npm run build --prefix web",
     "test:web": "npm run test --prefix web",
     "test:backend": "node scripts/test-api.mjs",
-    "check": "npm run build && npm run test:web && npm run test:backend"
+    "check": "npm run test:ambiente && npm run build && npm run test:web && npm run test:backend",
+    "test:ambiente": "node --test scripts/ambiente.test.mjs"
   }
 }

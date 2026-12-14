@@ -25,7 +25,9 @@ O projeto inclui também resumo mensal, gráficos de categorias, busca textual, 
 
 ## 1. Requisitos no computador
 
-**Windows 10/11** com JDK 21, Maven 3.9+, Node.js 22+, Git e PostgreSQL 17. O caminho mais fácil para PostgreSQL é Docker Desktop gratuito.
+**Windows 10/11** com **JDK 21 ou superior**, Node.js 22+, Git e PostgreSQL 17. A forma mais simples de usar PostgreSQL é pelo Docker Desktop.
+
+**Não precisa instalar Maven.** O projeto inclui o Maven Wrapper (`api/mvnw` e `api/mvnw.cmd`), que baixa o Maven 3.9.9 na primeira execução. Os scripts `npm run backend` e `npm run test:backend` verificam primeiro a versão do JDK e executam o wrapper. A primeira instalação precisa de conexão à internet.
 
 Para diagnosticar sua máquina em um único comando PowerShell (na raiz):
 
@@ -38,12 +40,21 @@ Se faltar algum programa, instale pelo terminal do Windows, quando disponível:
 ```powershell
 winget install --id EclipseAdoptium.Temurin.21.JDK -e
 winget install --id OpenJS.NodeJS.LTS -e
-winget install --id Apache.Maven -e
 winget install --id Git.Git -e
 winget install --id GitHub.cli -e
 ```
 
 Para PostgreSQL, instale Docker Desktop e execute `docker compose up -d`. Se não usar Docker, configure PostgreSQL local com banco `banco_escola`, usuário `banco_escola` e senha local via variáveis `DATABASE_JDBC_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`. Não coloque credenciais reais no Git.
+
+**Porta PostgreSQL ocupada?** Se já existir um serviço usando a 5432, altere a porta externa antes de criar o contêiner (no mesmo PowerShell em que iniciará a API):
+
+```powershell
+$env:POSTGRES_PORT="5433"
+docker compose up -d
+npm run backend
+```
+
+A aplicação usa a porta indicada em `POSTGRES_PORT`, exceto quando `DATABASE_JDBC_URL` já foi configurada explicitamente. A porta interna do PostgreSQL permanece 5432. **A variável deve estar definida no terminal que inicia a API**. Para voltar à padrão, execute `Remove-Item Env:POSTGRES_PORT` e reinicie a API. Nunca use `docker compose down -v` para resolver problemas de portas, pois isso elimina os dados do volume.
 
 ## 2. Instalação e execução
 
@@ -86,6 +97,17 @@ Abra **http://127.0.0.1:4200**. O Angular envia `/api` via proxy local para **ht
 
 **Primeiro acesso:** faça login no perfil Gabriel (senha exibida no terminal do Quarkus) ou escolha **Criar minha conta**. Cada novo usuário recebe categorias padrão.
 
+### Problemas comuns
+
+| Sintoma | Como resolver |
+|---|---|
+| O Java é muito antigo ou `javac` não existe | Instale o **JDK 21+**, reinicie o PowerShell e confirme `java -version` e `javac -version`. Se necessário, corrija `JAVA_HOME`. |
+| Maven não encontrado | Não instale Maven manualmente: use `npm run backend`, que executa `api/mvnw.cmd` (Windows). A primeira execução baixa o Maven. |
+| `port is already allocated` na 5432 | Defina `$env:POSTGRES_PORT="5433"` antes de `docker compose up -d` e de `npm run backend`. |
+| `failed to connect to the Docker API` | Abra o Docker Desktop e confira que o serviço está em execução. |
+| `Connection refused` no Quarkus | Verifique se PostgreSQL está ativo e se `POSTGRES_PORT` ou `DATABASE_JDBC_URL` aponta para a porta correta. |
+| A senha de demonstração não funciona | Ela fica em `api/.dev-demo-password` (arquivo local ignorado pelo Git), mas **só é válida se corresponder à senha salva no PostgreSQL**. Não apague o banco para redefinir o acesso. |
+
 ### Se o login não funcionar
 
 1. Atualize o código com `git pull origin main` e reinstale as dependências do frontend com `npm install --prefix web`.
@@ -119,6 +141,7 @@ As dependências Maven e npm são baixadas gratuitamente na primeira execução.
 ```text
 api/
   pom.xml
+  mvnw  mvnw.cmd  .mvn/wrapper/ (Maven Wrapper)
   src/main/java/br/edu/setrem/banco/
     entity/       Usuario, Conta, Categoria, Transacao
     dto/          Records (dados de entrada e saída)
@@ -136,7 +159,7 @@ web/
     sistema.component.*
     format.ts
 scripts/
-  start-api.mjs    test-api.mjs    diagnostico.ps1
+  start-api.mjs    test-api.mjs    ambiente.mjs    diagnostico.ps1
 docs/
   conferencia.md   apresentacao.md   resumo-1-pagina.md
   email-professor.md
