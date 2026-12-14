@@ -75,6 +75,10 @@ class FluxoFinanceiroTest {
      .body("saldoDestino",comparesEqualTo(100f));
    owner(cookie).body(transf).post("/api/transferencias").then().statusCode(201)
      .body("repetida",is(true));
+   // Não permitir reutilizar uma chave de transferência alterando a descrição.
+   owner(cookie).body(Map.of("origemId",origem,"destinoId",destino,"valor",100,
+     "data",hoje,"descricao","Outro propósito","requisicaoId",req))
+     .post("/api/transferencias").then().statusCode(409);
    owner(cookie).body(Map.of("origemId",origem,"destinoId",destino,"valor",99999,
      "data",hoje,"descricao","Sem saldo","requisicaoId",UUID.randomUUID().toString()))
      .post("/api/transferencias").then().statusCode(422);

@@ -202,6 +202,7 @@ public class FinanceiroService {
    List<Transacao> anteriores=Transacao.list("usuario.id = ?1 and transferenciaId = ?2",u.id,req);
    if(!anteriores.isEmpty()){
      if(anteriores.size()!=2
+        ||anteriores.stream().anyMatch(t->!t.datatransacao.equals(data)||!t.descricao.equals(descricao))
         ||anteriores.stream().noneMatch(t->t.conta.id.equals(a.id)&&t.tipo=='S'&&t.valor.compareTo(valor)==0)
         ||anteriores.stream().noneMatch(t->t.conta.id.equals(b.id)&&t.tipo=='E'&&t.valor.compareTo(valor)==0))
        throw RegraNegocioException.conflito("Identificador já usado para outra transferência.");

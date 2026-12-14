@@ -4,6 +4,7 @@ import {HttpClient,HttpParams} from '@angular/common/http';
 import {Router} from '@angular/router';
 import {ReactiveFormsModule,FormBuilder,Validators} from '@angular/forms';
 import {firstValueFrom} from 'rxjs';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {MatButtonModule} from '@angular/material/button';
 import {MatCardModule} from '@angular/material/card';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -76,10 +77,12 @@ export class SistemaComponent implements OnInit {
  readonly filtroForm=this.fb.group({
   contaId:[''],categoriaId:[''],tipo:[''],mes:[''],busca:['']
  });
- readonly categoriasDisponiveis=computed(()=>{
-  const type=this.transacaoForm.controls.tipo.value;
-  return this.categorias().filter(c=>c.tipo===type);
+ readonly tipoAtual=toSignal(this.transacaoForm.controls.tipo.valueChanges,{
+  initialValue:this.transacaoForm.controls.tipo.value
  });
+ readonly categoriasDisponiveis=computed(()=>
+  this.categorias().filter(c=>c.tipo===this.tipoAtual())
+ );
  readonly porCategoria=computed(()=>{
   const mapa=this.painel()?.porCategoria??{};
   const total=Object.values(mapa).reduce((a,b)=>a+Number(b),0)||1;
