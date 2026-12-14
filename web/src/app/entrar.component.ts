@@ -18,11 +18,15 @@ export class EntrarComponent {
  readonly salvando=signal(false);
  readonly erro=signal('');
  readonly form=this.fb.group({
-   nome:['',[Validators.required,Validators.minLength(2)]],
+   nome:[{value:'',disabled:true},[Validators.required,Validators.minLength(2)]],
    email:['',[Validators.required,Validators.email]],
    senha:['',[Validators.required,Validators.minLength(8)]]
  });
- alternar():void{this.cadastro.set(!this.cadastro());this.erro.set('');}
+ alternar():void{
+   this.cadastro.set(!this.cadastro());this.erro.set('');
+   const nome=this.form.controls.nome;
+   if(this.cadastro())nome.enable();else nome.disable();
+ }
  async enviar():Promise<void>{
    this.erro.set('');
    if(this.form.invalid){this.form.markAllAsTouched();return;}
